@@ -9,7 +9,12 @@ import asyncio_dgram
 
 
 async def upnp_search_client(
-    upnp_st="upnp:rootdevice", upnp_mx=2, upnp_mcast_group="239.255.255.250", upnp_mcast_port=1900, timeout=5
+    upnp_st="upnp:rootdevice",
+    upnp_mx=2,
+    upnp_mcast_group="239.255.255.250",
+    upnp_mcast_port=1900,
+    timeout=5,
+    decode_errors="replace",  # prevent a faulty or malicious device from blocking the discovery with bad response
 ) -> AsyncGenerator[Tuple[Tuple[str, int], str], None]:
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     sock.setsockopt(socket.IPPROTO_IP, socket.IP_MULTICAST_TTL, struct.pack("b", 4))
@@ -33,7 +38,7 @@ async def upnp_search_client(
             async with asyncio.timeout(timeout):
                 data, remote_addr = await stream.recv()
             timeout -= time.perf_counter() - t
-            yield remote_addr, data.decode()
+            yield remote_addr, data.decode(errors=decode_errors)
     except asyncio.TimeoutError:
         pass
     finally:
