@@ -1,6 +1,7 @@
 import argparse
 import asyncio
 import logging
+import uuid
 
 from justssdp.server import SSDPServer
 
@@ -8,8 +9,13 @@ logger = logging.getLogger(__name__)
 
 
 async def _main(args):
+    upnp_udn = args.upnp_udn_or_salt
+    try:
+        uuid.UUID(upnp_udn)
+    except ValueError:
+        upnp_udn = str(uuid.uuid5(uuid.NAMESPACE_URL, f"http://justssdp.local/{uuid.getnode()}/{upnp_udn}"))
     srv = SSDPServer(
-        args.upnp_udn,
+        upnp_udn,
         args.upnp_device_type,
         args.upnp_description_url,
         args.upnp_mcast_group,
@@ -25,7 +31,11 @@ async def _main(args):
 
 def _server_main():
     parser = argparse.ArgumentParser("JustSSDP server")
-    parser.add_argument("upnp_udn", help="UUID for unique identification of this device advertised with SSDP")
+    parser.add_argument(
+        "upnp_udn_or_salt",
+        help="either a UUID for unique identification of this device advertised with SSDP or "
+        "an arbitrary string to be used along with the machine id to generate a unique host-specific UUID",
+    )
     parser.add_argument(
         "upnp_device_type",
         help="advertised device type; usable for discovering the device with SSDP search; must have the format "

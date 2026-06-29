@@ -1,3 +1,4 @@
+import base64
 import os
 import random
 import subprocess
@@ -7,10 +8,11 @@ import uuid
 
 
 def test_justssdp_local():
-    udn = str(uuid.uuid4())
+    udn_salt = base64.urlsafe_b64encode(os.urandom(6)).decode()
+    udn = str(uuid.uuid5(uuid.NAMESPACE_URL, f"http://justssdp.local/{uuid.getnode()}/{udn_salt}"))
     name = "x" + os.urandom(3).hex()
     device_type = f"urn:{name}-com:device:{name.title()}:{random.randint(1, 3)}"
-    ps = subprocess.Popen([sys.executable, "-m", "justssdp", udn, device_type])
+    ps = subprocess.Popen([sys.executable, "-m", "justssdp", udn_salt, device_type])
     try:
         time.sleep(1)
         for args in [
