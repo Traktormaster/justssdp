@@ -7,4 +7,4 @@ justssdp - for host discovery
 
 __copyright__ = "Copyright 2026 Nándor Mátravölgyi"
 __credits__ = ["Nándor Mátravölgyi"]
-__version__ = "0.1.0"
+__version__ = "0.2.0"
